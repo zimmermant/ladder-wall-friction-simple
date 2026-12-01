@@ -1,4 +1,6 @@
 // The SIMULATION-SPECIFIC mutation rows for the ladder sim: [file, what, find, replace, opts?].
+// Dropped as equivalent at mu_A 0.40 (2026-12-01 audit): the two jam rows (tan theta >= 0.54 > 0.40 at every angle),
+// the rate cap (the fastest slide is 0.395 rad/s < 0.4), resetKeep (Reset is a plain reset here).
 export const SIM_ROWS = [
   ['test/units.test.js', 'the recorded numbers per state for the controls are far below what they show',
     'const MEASURED_PER_STATE = { scene: 0, controls: 2 };', 'const MEASURED_PER_STATE = { scene: 0, controls: 1 };', { max: 5 }],
@@ -10,8 +12,6 @@ export const SIM_ROWS = [
     'return W / 2 - s.p * Math.tan(th);', 'return W / 2 - s.p * Math.sin(th);', { max: 80 }],
   ['physics.js', 'mu_k equals mu',
     'export const KINETIC_RATIO = 0.75;', 'export const KINETIC_RATIO = 1;', { max: 40 }],
-  ['physics.js', 'no jam: P_max is finite even when mu >= tan theta',
-    'return d > 0 ? W / (2 * d) : Infinity;', 'return W / (2 * Math.abs(d));', { max: 40 }],
   ['physics.js', 'stop C takes the load before friction is at its maximum',
     "if (m.mode === 'C' && nd > MU_A * P) {", "if (m.mode === 'C' && nd > 0) {", { max: 40 }],
   ['physics.js', 'stop D pushes the wrong way',
@@ -36,18 +36,13 @@ export const SIM_ROWS = [
     'return hold >= HOLD_S ? motionCheck(s, MOTION_START) : { ...m, hold };', 'return hold >= HOLD_S ? { ...MOTION_START } : { ...m, hold };', { max: 20 }],
   ['motion.js', 'the ladder passes through stop D',
     'if (m.dir > 0 && th >= TH_D) return', 'if (m.dir > 0 && th >= TH_D + 1) return', { max: 20 }],
-  ['motion.js', 'no rate cap: a hard push reaches the stop too fast to watch',
-    'return Math.min(RATE_MAX, RATE_BASE + RATE_PER_N * excess);', 'return RATE_BASE + RATE_PER_N * excess;', { max: 20 }],
   ['motion.js', 'a slide never stops when the drive falls below kinetic friction',
     'if (nd * m.dir >= 0 || Math.abs(nd) - KINETIC_RATIO * MU_A * s.p <= 0)', 'if (nd * m.dir >= 0)', { max: 20 }],
   ['motion.js', 'the ladder never leaves stop D',
     "if (m.mode === 'D' && s.p < pMin(s, m.th)) return slide(-1);", "if (false) return slide(-1);", { max: 20 }],
-  ['motion.js', 'cancelling the hold keeps it',
-    'return { ...m, hold: null };\n}', 'return { ...m };\n}', { max: 20 }],
-
   // ---- app.js --------------------------------------------------------------------------
-  ['app.js', 'moving a slider during the hold does not cancel the replay',
-    'motion = motionCheck(store.getState(), motionCancelHold(motion));', 'motion = motionCheck(store.getState(), motion);', { max: 20 }],
+  ['app.js', 'a slider moved during the hold cancels the auto-reset',
+    'motion = motionCheck(store.getState(), motion);   // a hold', 'motion = motionCheck(store.getState(), { ...motion, hold: null });   // a hold', { max: 20 }],
   ['app.js', 'Reset leaves the ladder where it is',
     "    motion = MOTION_START;\n    store.reset();", "    store.reset();", { max: 20 }],
   ['app.js', 'the view buttons report the wrong pressed state',
@@ -62,8 +57,6 @@ export const SIM_ROWS = [
     'return Math.abs(v - p) <= f.pin.zone + 1e-9 ? p : v;', 'return Math.abs(v - p) <= 1e-9 ? p : v;', { max: 20 }],
   ['fields.js', 'the default push is 60 N',
     "default: 50, decimals: 1, pin:", "default: 60, decimals: 1, pin:", { max: 30 }],
-  ['state.js', 'resetKeep keeps nothing',
-    'commit({ ...start, ...Object.fromEntries(keys.map(k => [k, cur[k]])) })', 'commit({ ...start })', { max: 20 }],
   ['state.js', 'reset goes to the defaults, not the loaded values',
     'const start = { ...DEFAULTS, ...initial };', 'const start = { ...DEFAULTS };', { max: 20 }],
   ['presets.js', 'the link note keeps the value the pin moved (it contradicts the readout)',
@@ -162,8 +155,6 @@ export const SIM_ROWS = [
     'minTextPx: 12, minFigPx: 600,', 'minTextPx: 10, minFigPx: 600,', { max: 5 }],
   ['motion.js', 'the start state can be changed by accident (not frozen)',
     'export const MOTION_START = Object.freeze({ mode:', 'export const MOTION_START = ({ mode:', { max: 30 }],
-  ['physics.js', 'a jammed ladder treats every push as too big',
-    'return d > 0 ? W / (2 * d) : Infinity;', 'return d > 0 ? W / (2 * d) : 0;', { max: 40 }],
   ['motion.js', 'the ladder leaves stop C for any push above P_min',
     "if (m.mode === 'C' && s.p > pMax(s, m.th)) return slide(1);", "if (m.mode === 'C' && s.p > pMin(s, m.th)) return slide(1);", { max: 30 }],
   ['motion.js', 'the hold counter writes into the motion object it was given',
@@ -203,5 +194,7 @@ export const SIM_ROWS = [
   ['fields.js', 'an input key is upper case',
     "{ key: 'p', id: 'push',", "{ key: 'P', id: 'push',", { max: 30 }],
   ['index.template.html', 'a calculation panel is back',
-    '<a id="example-link"', '<div id="calc"></div><a id="example-link"', { max: 10 }]
+    '<a id="example-link"', '<div id="calc"></div><a id="example-link"', { max: 10 }],
+  ['motion.js', 'a slide away from stop D is ended by D itself (on the app\'s zero-length first frame)',
+    'if (m.dir > 0 && th >= TH_D) return', 'if (th >= TH_D) return', { max: 20 }]
 ];

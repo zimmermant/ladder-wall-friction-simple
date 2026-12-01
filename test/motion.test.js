@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MOTION_START, HOLD_S, motionCheck, motionStep, motionCancelHold, motionRate } from '../src/motion.js';
+import { MOTION_START, HOLD_S, motionCheck, motionStep, motionRate } from '../src/motion.js';
 import { TH0, TH_C, TH_D } from '../src/physics.js';
 
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} vs ${b}`);
@@ -56,13 +56,6 @@ test('replay that holds: if the push now holds at 3-4-5 the ladder comes back to
   assert.deepEqual(m, { mode: 'rest', th: TH0, dir: 0, hold: null });
 });
 
-test('hold-cancel: a cancelled hold never replays; the ladder stays at the stop', () => {
-  const s = { p: 20, mu: 0.4 };
-  let m = motionCancelHold({ mode: 'C', th: TH_C, dir: 0, hold: 0.7 });
-  assert.equal(m.hold, null);
-  for (let i = 0; i < 300; i++) m = motionStep(s, m, 1 / 60);
-  assert.deepEqual(m, { mode: 'C', th: TH_C, dir: 0, hold: null });
-});
 
 test('leave-C / leave-D: a push the stop cannot hold starts a slide away from it', () => {
   // At mu_A 0.40 no push on the slider leaves C (P_max(theta_C) = 351 N > 150 N); a small one leaves D.
@@ -106,7 +99,7 @@ test('slide time: from 3-4-5 to a stop takes between 0.3 s and 1.5 s over the sl
 
 test('pure: no function changes the state it is given', () => {
   const m = Object.freeze({ mode: 'slip', th: TH0, dir: -1, hold: null }), h = Object.freeze({ mode: 'C', th: TH_C, dir: 0, hold: 0.2 });
-  motionStep({ p: 20, mu: 0.4 }, m, 0.1); motionStep({ p: 20, mu: 0.4 }, h, 0.1); motionCheck({ p: 20, mu: 0.4 }, m); motionCancelHold(h);
+  motionStep({ p: 20, mu: 0.4 }, m, 0.1); motionStep({ p: 20, mu: 0.4 }, h, 0.1); motionCheck({ p: 20, mu: 0.4 }, m);
 });
 
 test('first-frame: a slide leaving a stop is not ended by that stop, even on a zero-length first frame (the app\'s first dt is 0)', () => {

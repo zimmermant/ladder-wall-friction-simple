@@ -29,10 +29,6 @@ export function motionRate(s, m) {
   return Math.min(RATE_MAX, RATE_BASE + RATE_PER_N * excess);
 }
 
-// The replay is cancelled (a slider moved during the hold): the ladder stays at the stop.
-export function motionCancelHold(m) {
-  return { ...m, hold: null };
-}
 
 // One time step (dt in s). A slide advances th; it stops where it is when the drive no longer points its way or no
 // longer beats kinetic friction (the caller re-checks it); a stop ends a slide moving INTO it and starts the hold.

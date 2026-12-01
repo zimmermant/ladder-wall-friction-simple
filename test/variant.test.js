@@ -67,3 +67,11 @@ test('fixed-note-survives-pin: a pinned P and an old mu in one link: the note st
   const p = presetsPinned(parsePresets('?p=65.5&mu=0.6'), { p: 98.1 / 1.5 });
   assert.ok(describePresets(p).endsWith("Fixed here: μ = 0.40 at A (the link's value is not used)."), describePresets(p));
 });
+
+test('hand-forearm-level: the push image is turned 13 degrees about the palm, so the forearm lies level', () => {
+  const svg = stubElement('svg');
+  createScene(svg).render({ p: 50 }, { mode: 'rest', th: TH0, dir: 0, hold: null }, { view: 'ext' });
+  const img = svg.children.find(n => cls(n).includes('hand')).children.find(n => n.tag === 'image');
+  const h = sceneHand(TH0);
+  assert.equal(img.attrs.transform, `rotate(13 ${Number(h.palmX.toFixed(2))} ${h.palmY})`);
+});

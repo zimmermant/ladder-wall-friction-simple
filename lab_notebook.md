@@ -1,5 +1,25 @@
 # Lab notebook — Ladder AB against a wall (simplified)
 
+## 2026-12-01 — Follow-up changes from Todd, final audit
+
+**Changes (Todd).**
+- Auto-reset at every end-point: a force change while the object holds at a wall/stop no longer cancels the reset; after 1.5 s it goes back to its start and is re-checked with the force as it is now (`motionCancelHold` removed; test `endpoint-always-resets`).
+- Reset keeps returning the force to the link's value (Todd: "Keep the link's value"); without a link that is the default.
+
+**Checks.** `npm test` green; browser harness clean at 1280×720 and 800×750. Final strict mutation audit: 198/198 caught, 207/207 tests reached (first run missed 5: the forearm turn now tested; the two jam rows, the rate cap and resetKeep dropped as equivalent at μ_A 0.40).
+
+**Open.** Not yet republished: the public copy still has the first publish (Todd decides). Not tried: Firefox, Safari, a real Canvas iframe.
+
+## 2026-12-01 — Published to GitHub Pages
+
+**Summary.** On Todd's "Publish all four variants": first publish to the public repo `zimmermant/ladder-wall-friction-simple` (public commit 69feb97), Pages from `main` `/`. Live: https://zimmermant.github.io/ladder-wall-friction-simple/dist/ladder_wall_friction_simple.html (the root `index.html` redirects there).
+
+**How (kit `publishing.md`, first publish).** README live address committed here first (LICENSE and the redirect came with the copy). `git archive HEAD | tar --exclude=docs` into a scratch export; its tests pass; the rebuilt page is byte-identical to `dist/`; scan for local paths, keys and private files: nothing. `gh repo create --public --push`; Pages enabled with `gh api`.
+
+**Checks.** The live page equalled the local build after 1 poll(s) (HTTP 200; redirect 200). Browser harness run from the live site at 1280×720 and 800×750: sweep 13 states, 0 violations; sensitivity flagged; budget ok; 4 query probes, 0 violations.
+
+**Open.** The final strict mutation audit was still running when this was published; its result goes in the next entry (and reaches the public copy with the next update). Not tried: Firefox, Safari, a real Canvas iframe.
+
 ## 2026-12-01 — Built, verified, reviewed
 
 **Summary.** Built natively from the plan's task for this variant. Tests: # pass 194, # fail 0, # skipped 13. Browser harness (`tools/browser-harness.js`, fixed-size iframes because the Browser pane was hidden) at 1280×720 and 800×750: sweep 0 violations, sensitivity flagged, budget ok, query probes 0 violations; re-run after the final-review fixes, still clean. Screenshots checked: rest, sliding, at the wall/stop with the hand.

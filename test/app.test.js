@@ -181,14 +181,14 @@ test('replay: 1.5 s after hitting the stop the ladder is back at 3-4-5 and slide
   assert.equal(readout(FIELDS.find(f => f.key === 'p')), '20.0');
 });
 
-test('app-hold-cancel: moving a slider during the hold keeps the ladder at the stop', async () => {
+test('endpoint-always-resets: changing P while the ladder holds at a stop does not stop the auto-reset (Todd)', async () => {
   raf = [];
   const { els } = await boot('?p=20');
   globalThis.__friction.settle();
-  setInput(els, 'p', 25);
-  assert.equal(els.status.textContent, 'Against stop C');
-  frames(200);
-  assert.equal(els.status.textContent, 'Against stop C');
+  setInput(els, 'p', 50);                                   // P now holds at 3-4-5: the ladder still goes back
+  assert.equal(els.status.textContent, 'Hit stop C: replaying');
+  frames(120);
+  assert.equal(els.status.textContent, 'At rest');
 });
 
 
@@ -221,6 +221,6 @@ test('quiet while moving: the status is aria-busy while the ladder slides or hol
   const { els } = await boot('?p=20');
   assert.equal(els.status.attrs['aria-busy'], 'true');
   globalThis.__friction.settle(); assert.equal(els.status.attrs['aria-busy'], 'true');
-  setInput(els, 'p', 50);                                   // cancels the hold; P 50 N holds at stop C
-  assert.equal(els.status.attrs['aria-busy'], 'false');
+  setInput(els, 'p', 50); assert.equal(els.status.attrs['aria-busy'], 'true', 'still holding: the auto-reset is coming');
+  frames(120); assert.equal(els.status.attrs['aria-busy'], 'false');   // back at the start, at rest
 });

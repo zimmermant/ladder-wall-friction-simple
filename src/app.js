@@ -4,7 +4,7 @@ import { createScene } from './scene.js';
 import { createControls, statusView, controlsView, forceText } from './controls.js';
 import { parsePresets, describePresets, presetsPinned } from './presets.js';
 import { forces } from './physics.js';
-import { MOTION_START, motionCheck, motionStep, motionCancelHold } from './motion.js';
+import { MOTION_START, motionCheck, motionStep } from './motion.js';
 
 const APP_TITLE = 'Ladder AB against a wall';
 const ANIM_DT_MAX = 0.05;      // s of real time per frame at most (a hidden tab resumes without a jump)
@@ -79,7 +79,7 @@ function appStart() {
     if (moving() && frame === null && typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(tick);
   }
   function onInput() {
-    motion = motionCheck(store.getState(), motionCancelHold(motion));   // a slider moved: no replay; the ladder stays put
+    motion = motionCheck(store.getState(), motion);   // a hold at an end-point keeps counting: it always auto-resets (Todd)
     draw();
     schedule();
   }
