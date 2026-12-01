@@ -1,0 +1,17 @@
+# No tokens, passwords, secrets or keys belong in this repo. Be explicit.
+.env
+.env.*
+*.pem
+*.key
+*secret*
+*token*
+*credential*
+*password*
+node_modules/
+.DS_Store
+.superpowers/
+.claude/
+# specs, plans and mockups are committed here but excluded at publish (git archive | tar --exclude=docs)
+questions.md
+# dist/ is NOT ignored on purpose: GitHub Pages serves the built page from the repo, so the generated file must be committed.
+# If you do not serve the repo as it is, add `dist/` here.

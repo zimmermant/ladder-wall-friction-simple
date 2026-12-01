@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ladder AB against a wall</title>
+<!--INLINE_CSS-->
+</head>
+<body>
+<main class="page">
+<h1>Ladder AB against a wall</h1>
+<p id="from-link" hidden></p>
+<div class="fig-head">
+  <div class="fh-scene">Scene <span id="status" class="status rest" aria-live="polite">At rest</span></div>
+  <div class="fh-gauge"><i>f</i><sub>A</sub></div>
+  <div class="fh-fbd">Free-body diagram of AB
+    <span class="seg" role="group" aria-label="Free-body diagram view"><button type="button" id="view-ext" class="seg-btn on" aria-pressed="true">Extended</button><button type="button" id="view-pt" class="seg-btn" aria-pressed="false">Point</button></span></div>
+</div>
+<div class="fig-col">
+<svg id="fig" viewBox="0 0 740 340" role="img" aria-label="A metal ladder AB seen from the side, B on a smooth floor pushed toward the wall by P, A against a wall with friction, between stop C on the floor and stop D on the wall; a vertical gauge of the friction force at A with green markers at its limits; and the free-body diagram of the ladder with P, the normal forces at A and B, the friction at A, the weight at G and any stop force"></svg>
+</div>
+<div class="side">
+<section id="controls" class="panel" aria-label="Ladder controls">
+  <div class="fixed-note">μ<sub>A</sub> = 0.40 (fixed)</div>
+  <div class="status-line">Friction at A: <i>f</i><sub>A</sub> = <b id="f-readout" class="readout">11.6&nbsp;N up the wall</b></div>
+  <div class="ctl">
+    <div class="ctl-head"><label for="push-slider"><b>Push</b></label> P = <b id="push-readout" class="readout">50.0</b>&nbsp;N</div>
+    <div class="zs">
+      <input type="range" id="push-slider" min="0" max="150" step="0.5" value="50">
+      <div class="zl"><span>0.0&nbsp;N</span><span id="push-pin" class="pin-label" style="left:43.6%">65.4&nbsp;N (zero friction at θ₀)</span><span>150.0&nbsp;N</span></div>
+    </div>
+  </div>
+  <button type="button" id="reset" class="btn">Reset: ladder back to its start, P back to its first value</button>
+</section>
+<a id="example-link" class="more" href="?p=20">Example link: P = 20.0&nbsp;N (too small a push: the ladder slides into stop C, again and again)</a>
+</div>
+</main>
+<!--INLINE_JS-->
+</body>
+</html>
